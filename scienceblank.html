@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf3ff">
+<title>4학년 2학기 과학 정리학습</title>
+<style>
+:root{--blue:#2864b4;--pale:#eaf3ff;--ink:#203047;--line:#d8e2ef;--green:#218653;--red:#c44b4b}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.65}
+header{background:linear-gradient(120deg,#eaf3ff,#f4f8ff);padding:24px 16px 18px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(23px,4vw,32px);margin:0 0 6px;color:#174b8b}
+.sub{margin:0;color:#52677f;font-size:14px}
+main{max-width:900px;margin:18px auto;padding:0 14px 40px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 18px}
+button,.tab{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer}
+button{background:var(--blue);color:white}
+button.secondary{background:#e6edf6;color:#29435f}
+button:focus,input:focus{outline:3px solid #9fc5f5;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.tab{background:white;color:#36516f;border:1px solid var(--line);padding:12px 5px}
+.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 4px 16px #18365b0b}
+.panel h2{margin:0 0 5px;font-size:22px;color:#174b8b}
+.guide{color:#61748a;font-size:14px;margin:0 0 18px}
+.question{padding:15px 0;border-top:1px solid #edf1f6}
+.question:first-of-type{border-top:0}
+.qtext{font-weight:650;margin-bottom:9px}
+.qnum{display:inline-flex;align-items:center;justify-content:center;background:var(--pale);color:#174b8b;border-radius:8px;min-width:28px;height:28px;margin-right:7px;font-size:14px}
+input.answer{width:min(100%,420px);min-height:46px;border:1.5px solid #bdcbdc;border-radius:10px;padding:10px 12px;font-size:17px;background:#fff;color:#182d45}
+.feedback{font-size:14px;margin:7px 0 0;min-height:22px}
+.correct{color:var(--green);font-weight:700}.wrong{color:var(--red);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.score{font-weight:750;color:#174b8b;background:#f0f6ff;padding:12px 14px;border-radius:10px;margin-top:14px;display:none}
+footer{text-align:center;color:#77879a;font-size:12px;margin:18px}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(2,1fr)}button{flex:1}.tab{font-size:14px}}
+@media print{body{background:white}.toolbar,.tabs,.actions{display:none}.panel{box-shadow:none;border:0}.question{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔎 4학년 2학기 과학 정리학습</h1>
+<p class="sub">천재교과서(정용재) 단원 구성 · 빈칸에 직접 입력하고 스스로 채점해요!</p>
+</header>
+<main>
+<div class="toolbar">
+<button class="secondary" onclick="showAllAnswers()">이 단원 정답 보기</button>
+<button class="secondary" onclick="resetUnit()">다시 풀기</button>
+</div>
+<nav class="tabs" id="tabs" aria-label="단원 선택"></nav>
+<section class="panel">
+<h2 id="unitTitle"></h2>
+<p class="guide" id="unitGuide">빈칸을 눌러 답을 입력한 뒤 ‘채점하기’를 눌러 보세요.</p>
+<div id="questions"></div>
+<div class="actions">
+<button onclick="grade()">채점하기</button>
+<button class="secondary" onclick="showAllAnswers()">정답 확인</button>
+<button class="secondary" onclick="resetUnit()">다시 풀기</button>
+</div>
+<div class="score" id="score" role="status"></div>
+</section>
+<footer>학습용으로 새롭게 구성한 정리 문제입니다. 교과서의 세부 표현이나 수업 진도에 따라 답이 다를 수 있습니다.</footer>
+</main>
+<script>
+const units = [
+{title:"1단원. 밤하늘 관찰",guide:"밤하늘에서 볼 수 있는 달과 별, 별자리의 특징을 정리해요.",
+qs:[
+["밤하늘에서 스스로 빛을 내는 천체를 (　　　　)이라고 해요.","별"],
+["별들이 무리를 이루어 특정한 모양을 나타내는 것을 (　　　　)라고 해요.","별자리"],
+["북쪽 하늘에서 거의 움직이지 않는 것처럼 보이는 별은 (　　　　)이에요.","북극성"],
+["달은 스스로 빛을 내는 것이 아니라 태양 빛을 (　　　　) 보여요.","반사하여"],
+["날마다 달의 모양이 조금씩 달라 보이는 현상을 달의 (　　　　)라고 해요.","위상 변화"],
+["태양 주위를 돌며 스스로 빛을 내지 않는 천체를 (　　　　)이라고 해요.","행성"],
+["밤하늘의 별자리를 관찰할 때에는 날짜와 (　　　　)를 함께 기록하면 좋아요.","시각"],
+["별자리는 지구의 (　　　　) 때문에 밤사이에 위치가 달라지는 것처럼 보여요.","자전"]
+]},
+{title:"2단원. 생물과 환경",guide:"생태계의 구성 요소와 생물 사이의 관계를 정리해요.",
+qs:[
+["생물과 그 생물이 살아가는 주변 환경을 합하여 (　　　　)라고 해요.","생태계"],
+["햇빛, 물, 공기, 흙처럼 생물이 살아가는 데 영향을 주는 요소는 (　　　　) 요소예요.","비생물"],
+["스스로 양분을 만드는 식물을 생태계의 (　　　　)라고 해요.","생산자"],
+["다른 생물을 먹어 양분을 얻는 동물은 (　　　　)예요.","소비자"],
+["죽은 생물이나 배설물을 분해하는 생물에는 곰팡이와 (　　　　)가 있어요.","세균"],
+["생물 사이에서 먹고 먹히는 관계를 화살표로 나타낸 것을 (　　　　)이라고 해요.","먹이 사슬"],
+["여러 먹이 사슬이 서로 얽혀 있는 관계를 (　　　　)이라고 해요.","먹이 그물"],
+["생태계를 이루는 생물과 환경은 서로 영향을 (　　　　)며 살아가요.","주고받으"]
+]},
+{title:"3단원. 여러 가지 기체",guide:"우리 주변의 기체와 기체의 성질을 정리해요.",
+qs:[
+["우리 주변의 공기는 여러 가지 (　　　　)가 섞여 있는 물질이에요.","기체"],
+["공기에서 가장 많은 비율을 차지하는 기체는 (　　　　)예요.","질소"],
+["생물이 숨을 쉬는 데 필요한 기체는 (　　　　)예요.","산소"],
+["식물이 광합성을 할 때 사용하는 기체는 (　　　　)예요.","이산화 탄소"],
+["기체는 담긴 용기의 모양에 따라 모양이 (　　　　).","달라져요"],
+["기체는 공간을 차지하므로 (　　　　)이 있어요.","부피"],
+["풍선에 공기를 더 넣으면 풍선의 크기가 커지는 것은 기체가 공간을 (　　　　)하기 때문이에요.","차지"],
+["이산화 탄소는 석회수를 뿌옇게 (　　　　)하는 성질이 있어요.","흐리게"]
+]},
+{title:"4단원. 기후 변화와 우리 생활",guide:"날씨와 기후, 기후 변화의 원인과 대응 방법을 정리해요.",
+qs:[
+["짧은 기간 동안 나타나는 대기의 상태를 (　　　　)라고 해요.","날씨"],
+["어떤 지역에서 오랜 기간 반복되어 나타나는 평균적인 날씨의 특징을 (　　　　)라고 해요.","기후"],
+["지구의 평균 기온이 점차 높아지는 현상을 지구 (　　　　)이라고 해요.","온난화"],
+["대기 중 온실 기체가 지구의 열을 흡수하여 지구를 따뜻하게 하는 현상을 (　　　　)라고 해요.","온실 효과"],
+["화석 연료를 태울 때 대표적으로 발생하는 온실 기체는 (　　　　)예요.","이산화 탄소"],
+["기후 변화에 대응하려면 사용하지 않는 전등을 끄는 등 에너지를 (　　　　)해야 해요.","절약"],
+["가까운 거리는 걷거나 자전거를 이용하면 온실 기체 (　　　　)를 줄이는 데 도움이 돼요.","배출"],
+["나무를 심고 숲을 보호하는 것은 대기 중 이산화 탄소를 줄이는 데 (　　　　)이 돼요.","도움"]
+]}
+];
+let current=0;
+const tabs=document.getElementById('tabs'), questions=document.getElementById('questions');
+function norm(s){return s.toLowerCase().replace(/\s+/g,'').replace(/[.,!?·]/g,'').trim();}
+function render(){
+ tabs.innerHTML=units.map((u,i)=>`<button class="tab ${i===current?'active':''}" onclick="selectUnit(${i})">${i+1}단원</button>`).join('');
+ const u=units[current];document.getElementById('unitTitle').textContent=u.title;document.getElementById('unitGuide').textContent=u.guide;
+ questions.innerHTML=u.qs.map((q,i)=>`<div class="question"><div class="qtext"><span class="qnum">${i+1}</span>${q[0].replace('(　　　　)',`<input class="answer" id="a${i}" aria-label="${i+1}번 답 입력" autocomplete="off" placeholder="여기에 답을 입력하세요">`)}</div><div class="feedback" id="f${i}"></div></div>`).join('');
+ document.getElementById('score').style.display='none';
+}
+function selectUnit(i){current=i;render();}
+function grade(){
+ let correct=0;const qs=units[current].qs;
+ qs.forEach((q,i)=>{const v=document.getElementById('a'+i).value;const ok=norm(v)===norm(q[1]);const f=document.getElementById('f'+i);
+ if(ok){correct++;f.innerHTML='<span class="correct">✓ 정답이에요!</span>';}
+ else{f.innerHTML=`<span class="wrong">다시 확인해 보세요.</span> <span>정답: ${q[1]}</span>`;}
+ });
+ const s=document.getElementById('score');s.style.display='block';s.textContent=`${qs.length}문제 중 ${correct}문제 정답! (${Math.round(correct/qs.length*100)}점)`;
+}
+function showAllAnswers(){units[current].qs.forEach((q,i)=>{document.getElementById('f'+i).innerHTML=`<span>정답: <b>${q[1]}</b></span>`;});}
+function resetUnit(){render();}
+render();
+</script>
+</body>
+</html>
